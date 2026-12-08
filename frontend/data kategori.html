@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Kategori | PEMINJAMAN ALAT</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        :root { --primary: #4f46e5; --primary-hover: #4338ca; --bg-main: #f8fafc; --surface: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --radius: 12px; --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+
+        .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+        .brand { padding: 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+        .brand-icon { width: 40px; height: 40px; background: var(--primary); color: white; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .brand h1 { font-size: 1rem; font-weight: 700; }
+        .brand p { font-size: 0.75rem; color: var(--text-muted); }
+        .nav-caption { padding: 24px 24px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: transparent; border: none; border-radius: 8px; color: var(--text-muted); font-weight: 500; font-size: 0.9rem; cursor: pointer; text-align: left; width: 100%; text-decoration: none; }
+        .nav-link:hover { background: var(--bg-main); color: var(--text-main); }
+        .nav-link.active { background: var(--primary); color: white; }
+
+        .main-area { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+        .topbar { height: 70px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+        .content { padding: 32px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        .section-intro { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-intro h3 { font-size: 1.5rem; font-weight: 800; }
+        .section-intro p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .primary-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem; display: inline-block; }
+        .primary-btn:hover { background: var(--primary-hover); }
+        .secondary-btn { background: transparent; border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; color: var(--text-main); font-size: 0.9rem; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+        .panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .panel-heading h4 { font-size: 1rem; font-weight: 700; }
+        .panel-heading p { font-size: 0.85rem; color: var(--text-muted); }
+        .search-input { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; }
+
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+        th { padding: 12px 16px; background: var(--bg-main); color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+
+        .action-btns { display: flex; gap: 6px; }
+        .edit-btn { background: #e0e7ff; color: #4338ca; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+        .delete-btn { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal { background: var(--surface); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 480px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15); }
+        .modal h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+        .modal form { display: flex; flex-direction: column; gap: 14px; }
+        .modal label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+        .modal input, .modal textarea { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; width: 100%; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">PA</div>
+            <div><h1>PEMINJAMAN ALAT</h1><p>Sistem Informasi Sekolah</p></div>
+        </div>
+        <p class="nav-caption">MENU UTAMA</p>
+        <nav class="nav-menu">
+            <a href="data kategori.html" class="nav-link active"><span>▤</span> Data Kategori</a>
+            <a href="data alat.html" class="nav-link"><span>▣</span> Data Alat</a>
+            <a href="tambah alat.html" class="nav-link"><span>＋</span> Tambah Alat</a>
+            <a href="peminjaman.html" class="nav-link"><span>⇄</span> Peminjaman</a>
+            <a href="tambah peminjaman.html" class="nav-link"><span>＋</span> Tambah Peminjaman</a>
+        </nav>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div><p style="font-size: 0.7rem; font-weight: 700; color: var(--primary);">SISTEM INFORMASI</p><h2 style="font-size: 1.1rem; font-weight: 700;">Data Kategori</h2></div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span><span style="font-size: 0.85rem; color: var(--text-muted);">Sistem Aktif</span></div>
+        </header>
+        <div class="content">
+            <section class="page-section">
+                <div class="section-intro">
+                    <div>
+                        <h3>Data Kategori</h3>
+                        <p>Kelola kelompok kategori peralatan praktik langsung dari database.</p>
+                    </div>
+                    <button class="primary-btn" id="btnTambahKategori">＋ Tambah Kategori</button>
+                </div>
+                <div class="panel">
+                    <div class="panel-heading">
+                        <div>
+                            <h4>Daftar Kategori</h4>
+                            <p>Kategori peralatan yang tersedia di database.</p>
+                        </div>
+                        <input class="search-input" id="searchKategori" placeholder="Cari nama kategori...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nama Kategori</th>
+                                    <th>Deskripsi</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="kategoriTable">
+                                <tr><td colspan="4" style="text-align:center; color:var(--text-muted)">Memuat data dari database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div class="modal-backdrop" id="kategoriModal">
+        <div class="modal">
+            <h4 id="modalTitle">Tambah Kategori</h4>
+            <form id="kategoriForm">
+                <input type="hidden" id="editKategoriId">
+                <label>
+                    Nama Kategori
+                    <input id="inputNamaKategori" required placeholder="Contoh: Elektronik">
+                </label>
+                <label>
+                    Deskripsi
+                    <textarea id="inputDeskripsiKategori" rows="3" placeholder="Deskripsi singkat kategori..."></textarea>
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" id="btnBatalModal">Batal</button>
+                    <button type="submit" class="primary-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        const API_KATEGORI = `${API_URL}/kategori`;
+        let daftarKategoriCache = [];
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        async function muatDataKategori() {
+            const tbody = document.getElementById("kategoriTable");
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted)">Memuat data dari database...</td></tr>`;
+
+            try {
+                const response = await fetch(API_KATEGORI);
+                if (!response.ok) throw new Error("Gagal mengambil data kategori dari server");
+                const result = await response.json();
+                daftarKategoriCache = result.data || [];
+
+                tbody.innerHTML = "";
+
+                if (daftarKategoriCache.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted)">Belum ada data kategori di database.</td></tr>`;
+                    return;
+                }
+
+                daftarKategoriCache.forEach((item) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${item.id_kategori}</td>
+                        <td><strong>${escapeHtml(item.nama_kategori)}</strong></td>
+                        <td>${escapeHtml(item.deskripsi || "-")}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="edit-btn" onclick="bukaModalEdit(${item.id_kategori})">Edit</button>
+                                <button class="delete-btn" onclick="hapusKategori(${item.id_kategori})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Error:", error);
+                tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#b91c1c;">Gagal terhubung ke server/database.</td></tr>`;
+            }
+        }
+
+        function bukaModalTambah() {
+            document.getElementById("modalTitle").textContent = "Tambah Kategori";
+            document.getElementById("editKategoriId").value = "";
+            document.getElementById("inputNamaKategori").value = "";
+            document.getElementById("inputDeskripsiKategori").value = "";
+            document.getElementById("kategoriModal").classList.add("open");
+        }
+
+        function bukaModalEdit(id) {
+            const item = daftarKategoriCache.find((k) => k.id_kategori === id);
+            if (!item) return;
+
+            document.getElementById("modalTitle").textContent = "Edit Kategori";
+            document.getElementById("editKategoriId").value = item.id_kategori;
+            document.getElementById("inputNamaKategori").value = item.nama_kategori || "";
+            document.getElementById("inputDeskripsiKategori").value = item.deskripsi || "";
+            document.getElementById("kategoriModal").classList.add("open");
+        }
+
+        function tutupModal() {
+            document.getElementById("kategoriModal").classList.remove("open");
+        }
+
+        document.getElementById("btnTambahKategori").addEventListener("click", bukaModalTambah);
+        document.getElementById("btnBatalModal").addEventListener("click", tutupModal);
+        document.getElementById("kategoriModal").addEventListener("click", function(e) {
+            if (e.target === this) tutupModal();
+        });
+
+        document.getElementById("kategoriForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+
+            const id = document.getElementById("editKategoriId").value;
+            const payload = {
+                nama_kategori: document.getElementById("inputNamaKategori").value.trim(),
+                deskripsi: document.getElementById("inputDeskripsiKategori").value.trim()
+            };
+
+            const url = id ? `${API_KATEGORI}/${id}` : API_KATEGORI;
+            const method = id ? "PUT" : "POST";
+
+            try {
+                const response = await fetch(url, {
+                    method,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(result.message || "Data kategori berhasil disimpan!");
+                    tutupModal();
+                    muatDataKategori();
+                } else {
+                    alert(result.error || result.message || "Gagal menyimpan kategori.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Terjadi kesalahan koneksi ke server.");
+            }
+        });
+
+        async function hapusKategori(id) {
+            if (!confirm("Yakin ingin menghapus kategori ini dari database?")) return;
+
+            try {
+                const response = await fetch(`${API_KATEGORI}/${id}`, { method: "DELETE" });
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(result.message || "Kategori berhasil dihapus!");
+                    muatDataKategori();
+                } else {
+                    alert(result.error || result.message || "Gagal menghapus kategori.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Terjadi kesalahan koneksi ke server.");
+            }
+        }
+
+        document.getElementById("searchKategori").addEventListener("input", function(e) {
+            const keyword = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll("#kategoriTable tr");
+            rows.forEach((row) => {
+                if (row.querySelector("td[colspan]")) return;
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? "" : "none";
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", muatDataKategori);
+    </script>
+</body>
+</html>

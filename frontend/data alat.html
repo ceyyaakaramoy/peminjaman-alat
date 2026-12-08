@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Alat | PEMINJAMAN ALAT</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-main: #f8fafc;
+            --surface: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        body { background-color: var(--bg-main); color: var(--text-main); }
+        
+        .app-shell { display: flex; min-height: 100vh; }
+        
+        .sidebar {
+            width: 280px;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; bottom: 0; left: 0;
+            z-index: 50;
+        }
+        .brand {
+            padding: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: var(--primary); color: white;
+            font-weight: 700; display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+        }
+        .brand h1 { font-size: 1rem; font-weight: 700; }
+        .brand p { font-size: 0.75rem; color: var(--text-muted); }
+        
+        .nav-caption { padding: 24px 24px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
+        .nav-link {
+            display: flex; align-items: center; gap: 12px;
+            padding: 12px 16px; background: transparent; border: none;
+            border-radius: 8px; color: var(--text-muted); font-weight: 500; font-size: 0.9rem;
+            cursor: pointer; text-align: left; width: 100%; text-decoration: none;
+        }
+        .nav-link:hover { background: var(--bg-main); color: var(--text-main); }
+        .nav-link.active { background: var(--primary); color: white; }
+
+        .main-area { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+        .topbar {
+            height: 70px; background: var(--surface); border-bottom: 1px solid var(--border);
+            padding: 0 32px; display: flex; align-items: center; justify-content: space-between;
+            position: sticky; top: 0; z-index: 40;
+        }
+        .content { padding: 32px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        
+        .panel {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow);
+        }
+        .panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .panel-heading h4 { font-size: 1rem; font-weight: 700; }
+        .panel-heading p { font-size: 0.85rem; color: var(--text-muted); }
+        .search-input { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; }
+        
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+        th { padding: 12px 16px; background: var(--bg-main); color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+        
+        .section-intro { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .section-intro h3 { font-size: 1.5rem; font-weight: 800; }
+        .section-intro p { color: var(--text-muted); font-size: 0.9rem; }
+        .primary-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem; display: inline-block; }
+        
+        .action-btns { display: flex; gap: 6px; }
+        .edit-btn { background: #e0e7ff; color: #4338ca; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+        .delete-btn { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+        .secondary-btn { background: transparent; border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; color: var(--text-main); font-size: 0.9rem; }
+
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+        .modal-backdrop.open { display: flex; }
+        .modal { background: var(--surface); border-radius: var(--radius); padding: 24px; width: 100%; max-width: 520px; box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.15); }
+        .modal h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 16px; }
+        .modal form { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+        .modal label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+        .modal input, .modal select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; width: 100%; background: var(--surface); }
+        .modal .span-2 { grid-column: span 2; }
+        .modal-actions { grid-column: span 2; display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar">
+            <div class="brand">
+                <div class="brand-icon">PA</div>
+                <div>
+                    <h1>PEMINJAMAN ALAT</h1>
+                    <p>Sistem Informasi Sekolah</p>
+                </div>
+            </div>
+            <p class="nav-caption">MENU UTAMA</p>
+            <nav class="nav-menu">
+                <a href="data kategori.html" class="nav-link"><span>▤</span> Data Kategori</a>
+                <a href="data alat.html" class="nav-link active"><span>▣</span> Data Alat</a> 
+                <a href="tambah alat.html" class="nav-link"><span>＋</span> Tambah Alat</a>
+                <a href="peminjaman.html" class="nav-link"><span>⇄</span> Peminjaman</a>
+                <a href="tambah peminjaman.html" class="nav-link"><span>＋</span> Tambah Peminjaman</a>
+            </nav>
+        </aside>
+
+        <main class="main-area">
+            <header class="topbar">
+                <div>
+                    <p style="font-size: 0.7rem; font-weight: 700; color: var(--primary);">SISTEM INFORMASI</p>
+                    <h2 style="font-size: 1.1rem; font-weight: 700;">Data Alat</h2>
+                </div>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">Sistem Aktif</span>
+                </div>
+            </header>
+
+            <div class="content">
+                <section class="page-section">
+                    <div class="section-intro">
+                        <div>
+                            <h3>Data Alat</h3>
+                            <p>Kelola inventaris alat praktik sekolah.</p>
+                        </div>
+                        <a href="tambah alat.html" class="primary-btn">＋ Tambah Alat</a>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-heading">
+                            <div>
+                                <h4>Daftar Inventaris</h4>
+                                <p>Data alat dan jumlah stok saat ini.</p>
+                            </div>
+                            <input class="search-input" id="searchAlat" placeholder="Cari nama alat...">
+                        </div>
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nama Alat</th>
+                                        <th>Kategori</th>
+                                        <th>Kondisi</th>
+                                        <th>Stok</th>
+                                        <th>Lokasi</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alatTable">
+                                    <tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat data dari database...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-backdrop" id="editAlatModal">
+        <div class="modal">
+            <h4>Edit Data Alat</h4>
+            <form id="editAlatForm">
+                <input type="hidden" id="editAlatId">
+                <label>
+                    Nama Alat
+                    <input id="editNamaAlat" required>
+                </label>
+                <label>
+                    Kategori
+                    <select id="editKategoriAlat" required>
+                        <option value="">Pilih kategori</option>
+                    </select>
+                </label>
+                <label>
+                    Kondisi
+                    <select id="editKondisiAlat" required>
+                        <option value="Baik">Baik</option>
+                        <option value="Sangat Baik">Sangat Baik</option>
+                        <option value="Cukup Baik">Cukup Baik</option>
+                        <option value="Rusak Ringan">Rusak Ringan</option>
+                        <option value="Rusak Berat">Rusak Berat</option>
+                    </select>
+                </label>
+                <label>
+                    Stok
+                    <input id="editStokAlat" type="number" min="0" required>
+                </label>
+                <label class="span-2">
+                    Lokasi
+                    <input id="editLokasiAlat" required>
+                </label>
+                <div class="modal-actions">
+                    <button type="button" class="secondary-btn" id="btnBatalEditAlat">Batal</button>
+                    <button type="submit" class="primary-btn">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/script.js"></script>
+    <script>
+        const API_ALAT = `${API_URL}/alat`;
+        const API_KATEGORI = `${API_URL}/kategori`;
+        let daftarAlatCache = [];
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        async function muatKategoriDropdown() {
+            const select = document.getElementById("editKategoriAlat");
+            try {
+                const response = await fetch(API_KATEGORI);
+                if (!response.ok) return;
+                const result = await response.json();
+                const daftarKategori = result.data || [];
+                select.innerHTML = '<option value="">Pilih kategori</option>';
+                daftarKategori.forEach((kat) => {
+                    const opt = document.createElement("option");
+                    opt.value = kat.id_kategori;
+                    opt.textContent = kat.nama_kategori;
+                    select.appendChild(opt);
+                });
+            } catch (error) {
+                console.error("Gagal memuat kategori:", error);
+            }
+        }
+
+        async function muatDataAlat() {
+            const tbody = document.getElementById('alatTable');
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Memuat data dari database...</td></tr>`;
+
+            try {
+                const response = await fetch(API_ALAT);
+                if (!response.ok) throw new Error("Gagal mengambil data dari server");
+                const result = await response.json();
+
+                daftarAlatCache = result.data || [];
+
+                tbody.innerHTML = '';
+
+                if (daftarAlatCache.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-muted);">Belum ada data alat di database.</td></tr>`;
+                    return;
+                }
+
+                daftarAlatCache.forEach((alat) => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${alat.id_alat}</td>
+                        <td><strong>${escapeHtml(alat.nama_alat)}</strong></td>
+                        <td>${escapeHtml(alat.nama_kategori || alat.id_kategori)}</td>
+                        <td>${escapeHtml(alat.kondisi)}</td>
+                        <td>${alat.stok}</td>
+                        <td>${escapeHtml(alat.lokasi)}</td>
+                        <td>
+                            <div class="action-btns">
+                                <button class="edit-btn" onclick="bukaEditAlat(${alat.id_alat})">Edit</button>
+                                <button class="delete-btn" onclick="hapusAlat(${alat.id_alat})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Error:", error);
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #b91c1c;">Gagal terhubung ke server/database.</td></tr>`;
+            }
+        }
+
+        async function bukaEditAlat(id) {
+            const alat = daftarAlatCache.find((a) => a.id_alat === id);
+            if (!alat) return;
+
+            await muatKategoriDropdown();
+
+            document.getElementById("editAlatId").value = alat.id_alat;
+            document.getElementById("editNamaAlat").value = alat.nama_alat || "";
+            document.getElementById("editKategoriAlat").value = alat.id_kategori || "";
+            document.getElementById("editKondisiAlat").value = alat.kondisi || "Baik";
+            document.getElementById("editStokAlat").value = alat.stok ?? 0;
+            document.getElementById("editLokasiAlat").value = alat.lokasi || "";
+            document.getElementById("editAlatModal").classList.add("open");
+        }
+
+        function tutupEditAlat() {
+            document.getElementById("editAlatModal").classList.remove("open");
+        }
+
+        document.getElementById("btnBatalEditAlat").addEventListener("click", tutupEditAlat);
+        document.getElementById("editAlatModal").addEventListener("click", function(e) {
+            if (e.target === this) tutupEditAlat();
+        });
+
+        document.getElementById("editAlatForm").addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const id = document.getElementById("editAlatId").value;
+
+            const dataUpdate = {
+                nama_alat: document.getElementById("editNamaAlat").value.trim(),
+                id_kategori: Number(document.getElementById("editKategoriAlat").value),
+                kondisi: document.getElementById("editKondisiAlat").value,
+                stok: Number(document.getElementById("editStokAlat").value),
+                lokasi: document.getElementById("editLokasiAlat").value.trim()
+            };
+
+            try {
+                const response = await fetch(`${API_ALAT}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataUpdate)
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert(result.message || "Data alat berhasil diperbarui di database!");
+                    tutupEditAlat();
+                    muatDataAlat();
+                } else {
+                    alert(result.error || result.message || "Gagal memperbarui data.");
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Terjadi kesalahan koneksi ke server.");
+            }
+        });
+
+        async function hapusAlat(id) {
+            if (confirm("Yakin ingin menghapus data alat ini dari database?")) {
+                try {
+                    const response = await fetch(`${API_ALAT}/${id}`, {
+                        method: 'DELETE'
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        alert(result.message || "Data alat berhasil dihapus!");
+                        muatDataAlat();
+                    } else {
+                        alert(result.error || result.message || "Gagal menghapus data dari database.");
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert("Terjadi kesalahan koneksi ke server.");
+                }
+            }
+        }
+
+        document.getElementById('searchAlat').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#alatTable tr');
+
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (row.querySelector('td[colspan]')) return;
+                row.style.display = text.includes(keyword) ? '' : 'none';
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", muatDataAlat);
+    </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Peminjaman | PEMINJAMAN ALAT</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        :root { --primary: #4f46e5; --bg-main: #f8fafc; --surface: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --radius: 12px; --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+        .brand { padding: 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+        .brand-icon { width: 40px; height: 40px; background: var(--primary); color: white; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .brand h1 { font-size: 1rem; font-weight: 700; }
+        .brand p { font-size: 0.75rem; color: var(--text-muted); }
+        .nav-caption { padding: 24px 24px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: transparent; border: none; border-radius: 8px; color: var(--text-muted); font-weight: 500; font-size: 0.9rem; cursor: pointer; text-align: left; width: 100%; text-decoration: none; }
+        .nav-link:hover { background: var(--bg-main); color: var(--text-main); }
+        .nav-link.active { background: var(--primary); color: white; }
+
+        .main-area { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+        .topbar { height: 70px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+        .content { padding: 32px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        .section-intro { display: flex; justify-content: space-between; align-items: center; }
+        .section-intro h3 { font-size: 1.5rem; font-weight: 800; }
+        .section-intro p { color: var(--text-muted); font-size: 0.9rem; }
+        
+        .primary-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; font-size: 0.9rem; display: inline-block; }
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+        .table-wrap { width: 100%; overflow-x: auto; margin-top: 16px; }
+        table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+        th { padding: 12px 16px; background: var(--bg-main); color: var(--text-muted); font-weight: 700; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+
+        .action-btns { display: flex; gap: 6px; }
+        .edit-btn { background: #e0e7ff; color: #4338ca; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; text-decoration: none; display: inline-block; }
+        .delete-btn { background: #fee2e2; color: #b91c1c; border: none; padding: 6px 12px; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8rem; }
+        .panel-heading { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .search-input { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">PA</div>
+            <div><h1>PEMINJAMAN ALAT</h1><p>Sistem Informasi Sekolah</p></div>
+        </div>
+        <p class="nav-caption">MENU UTAMA</p>
+        <nav class="nav-menu">
+            <a href="data kategori.html" class="nav-link"><span>▤</span> Data Kategori</a>
+            <a href="data alat.html" class="nav-link"><span>▣</span> Data Alat</a>
+            <a href="tambah alat.html" class="nav-link"><span>＋</span> Tambah Alat</a>
+            <a href="peminjaman.html" class="nav-link active"><span>⇄</span> Peminjaman</a>
+            <a href="tambah peminjaman.html" class="nav-link"><span>＋</span> Tambah Peminjaman</a>
+        </nav>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div><p style="font-size: 0.7rem; font-weight: 700; color: var(--primary);">SISTEM INFORMASI</p><h2 style="font-size: 1.1rem; font-weight: 700;">Data Peminjaman</h2></div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span><span style="font-size: 0.85rem; color: var(--text-muted);">Sistem Aktif</span></div>
+        </header>
+        <div class="content">
+            <section class="page-section">
+                <div class="section-intro">
+                    <div>
+                        <h3>Data Peminjaman</h3>
+                        <p>Pantau transaksi dan status pengembalian alat.</p>
+                    </div>
+                    <a href="tambah peminjaman.html" class="primary-btn">＋ Tambah Peminjaman</a>
+                </div>
+                <div class="panel" style="margin-top: 20px;">
+                    <div class="panel-heading">
+                        <h4>Riwayat Peminjaman</h4>
+                        <input class="search-input" id="searchPeminjaman" placeholder="Cari peminjam atau alat...">
+                    </div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>ID Peminjaman</th>
+                                    <th>Nama Alat</th>
+                                    <th>Nama Peminjam</th>
+                                    <th>Kelas</th>
+                                    <th>Tgl. Pinjam</th>
+                                    <th>Tgl. Kembali</th>
+                                    <th>Jumlah</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="peminjamanTable">
+                                <tr><td colspan="10" style="text-align:center; color:var(--text-muted)">Memuat data dari database...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/script.js"></script>
+    <script>
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatTanggal(tglStr) {
+            if (!tglStr) return '-';
+            return String(tglStr).split('T')[0];
+        }
+
+        async function muatDataPeminjaman() {
+            const tbody = document.getElementById('peminjamanTable');
+            tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-muted)">Memuat data dari database...</td></tr>`;
+
+            try {
+                const response = await fetch(`${API_URL}/peminjaman`);
+                if (!response.ok) throw new Error("Gagal mengambil data peminjaman");
+                const result = await response.json();
+                const dataPeminjaman = result.data || [];
+
+                tbody.innerHTML = '';
+
+                if (dataPeminjaman.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:var(--text-muted)">Belum ada riwayat peminjaman.</td></tr>`;
+                    return;
+                }
+
+                dataPeminjaman.forEach((item, index) => {
+                    const isKembali = String(item.status || "").toLowerCase() === "dikembalikan";
+                    const badgeStyle = isKembali
+                        ? "background: #dcfce7; color: #166534;"
+                        : "background: #e0f2fe; color: #0369a1;";
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td><strong>${item.id_peminjaman}</strong></td>
+                        <td><strong>${escapeHtml(item.nama_alat || '-')}</strong></td>
+                        <td><strong>${escapeHtml(item.nama_peminjam)}</strong></td>
+                        <td>${escapeHtml(item.kelas)}</td>
+                        <td>${formatTanggal(item.tanggal_pinjam)}</td>
+                        <td>${formatTanggal(item.tanggal_kembali)}</td>
+                        <td>${item.jumlah}</td>
+                        <td><span style="${badgeStyle} padding: 4px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;">${escapeHtml(item.status)}</span></td>
+                        <td>
+                            <div class="action-btns">
+                                <a class="edit-btn" href="tambah peminjaman.html?edit=${item.id_peminjaman}">Edit</a>
+                                <button class="delete-btn" onclick="hapusPinjam(${item.id_peminjaman})">Hapus</button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                console.error("Gagal memuat data:", error);
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; color:#b91c1c;">Gagal terhubung ke server/database.</td></tr>`;
+            }
+        }
+
+        async function hapusPinjam(id) {
+            if (confirm("Yakin ingin menghapus data peminjaman ini dari database?")) {
+                try {
+                    const response = await fetch(`${API_URL}/peminjaman/${id}`, {
+                        method: 'DELETE'
+                    });
+                    const result = await response.json();
+
+                    if (response.ok) {
+                        alert(result.message || "Data peminjaman berhasil dihapus!");
+                        muatDataPeminjaman();
+                    } else {
+                        alert(result.error || result.message || "Gagal menghapus data dari database.");
+                    }
+                } catch (error) {
+                    console.error("Error:", error);
+                    alert("Terjadi kesalahan koneksi ke server.");
+                }
+            }
+        }
+
+        document.getElementById('searchPeminjaman').addEventListener('input', function(e) {
+            const keyword = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#peminjamanTable tr');
+            rows.forEach(row => {
+                if (row.querySelector('td[colspan]')) return;
+                row.style.display = row.textContent.toLowerCase().includes(keyword) ? '' : 'none';
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", muatDataPeminjaman);
+    </script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tambah Alat | PEMINJAMAN ALAT</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'DM Sans', sans-serif; }
+        :root { --primary: #4f46e5; --primary-hover: #4338ca; --bg-main: #f8fafc; --surface: #ffffff; --text-main: #0f172a; --text-muted: #64748b; --border: #e2e8f0; --radius: 12px; --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+        body { background-color: var(--bg-main); color: var(--text-main); display: flex; min-height: 100vh; }
+        
+        .sidebar { width: 280px; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; bottom: 0; left: 0; z-index: 50; }
+        .brand { padding: 24px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border); }
+        .brand-icon { width: 40px; height: 40px; background: var(--primary); color: white; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 8px; }
+        .brand h1 { font-size: 1rem; font-weight: 700; }
+        .brand p { font-size: 0.75rem; color: var(--text-muted); }
+        .nav-caption { padding: 24px 24px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); }
+        .nav-menu { display: flex; flex-direction: column; gap: 4px; padding: 0 16px; }
+        .nav-link { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: transparent; border: none; border-radius: 8px; color: var(--text-muted); font-weight: 500; font-size: 0.9rem; cursor: pointer; text-align: left; width: 100%; text-decoration: none; }
+        .nav-link:hover { background: var(--bg-main); color: var(--text-main); }
+        .nav-link.active { background: var(--primary); color: white; }
+
+        .main-area { flex: 1; margin-left: 280px; display: flex; flex-direction: column; }
+        .topbar { height: 70px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; }
+        .content { padding: 32px; flex: 1; display: flex; flex-direction: column; gap: 24px; }
+        .section-intro h3 { font-size: 1.5rem; font-weight: 800; }
+        .section-intro p { color: var(--text-muted); font-size: 0.9rem; }
+
+        .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); }
+        .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 16px; }
+        .form-grid label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; }
+        .form-grid input, .form-grid select { padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; outline: none; background: var(--surface); width: 100%; }
+        .span-2 { grid-column: span 2; }
+        .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 10px; grid-column: span 2; }
+        .primary-btn { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+        .secondary-btn { background: transparent; border: 1px solid var(--border); padding: 10px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; color: var(--text-main); display: inline-block; text-align: center; }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">PA</div>
+            <div><h1>PEMINJAMAN ALAT</h1><p>Sistem Informasi Sekolah</p></div>
+        </div>
+        <p class="nav-caption">MENU UTAMA</p>
+        <nav class="nav-menu">
+            <a href="data kategori.html" class="nav-link"><span>▤</span> Data Kategori</a>
+            <a href="data alat.html" class="nav-link"><span>▣</span> Data Alat</a>
+            <a href="tambah alat.html" class="nav-link active"><span>＋</span> Tambah Alat</a>
+            <a href="peminjaman.html" class="nav-link"><span>⇄</span> Peminjaman</a>
+            <a href="tambah peminjaman.html" class="nav-link"><span>＋</span> Tambah Peminjaman</a>
+        </nav>
+    </aside>
+
+    <main class="main-area">
+        <header class="topbar">
+            <div><p style="font-size: 0.7rem; font-weight: 700; color: var(--primary);">SISTEM INFORMASI</p><h2 style="font-size: 1.1rem; font-weight: 700;">Tambah Alat</h2></div>
+            <div style="display: flex; align-items: center; gap: 8px;"><span style="width: 8px; height: 8px; background: #22c55e; border-radius: 50%;"></span><span style="font-size: 0.85rem; color: var(--text-muted);">Sistem Aktif</span></div>
+        </header>
+        <div class="content">
+            <section class="page-section">
+                <div class="section-intro">
+                    <h3>Tambah Data Alat</h3>
+                    <p>Tambahkan peralatan praktik baru ke dalam inventaris.</p>
+                </div>
+                <div class="panel" style="margin-top: 20px;">
+                    <h4>Formulir Data Alat</h4>
+                    <form id="alatForm" class="form-grid">
+                        <label>Nama Alat<input id="namaAlat" required placeholder="Contoh: Laptop ASUS"></label>
+                        <label>Kategori
+                            <select id="alatKategori" required>
+                                <option value="">Pilih kategori</option>
+                            </select>
+                        </label>
+                        <label>Kondisi
+                            <select id="kondisiAlat" required>
+                                <option value="">Pilih kondisi</option>
+                                <option value="Baik">Baik</option>
+                                <option value="Sangat Baik">Sangat Baik</option>
+                                <option value="Cukup Baik">Cukup Baik</option>
+                                <option value="Rusak Ringan">Rusak Ringan</option>
+                                <option value="Rusak Berat">Rusak Berat</option>
+                            </select>
+                        </label>
+                        <label>Stok<input id="stokAlat" type="number" min="0" required placeholder="Jumlah alat"></label>
+                        <label class="span-2">Lokasi<input id="lokasiAlat" required placeholder="Contoh: LAB RPL C"></label>
+                        <div class="form-actions">
+                            <a href="data alat.html" class="secondary-btn">Kembali</a>
+                            <button class="primary-btn" type="submit">Simpan Data Alat</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/script.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async function() {
+            const selectKategori = document.getElementById('alatKategori');
+
+            try {
+                const response = await fetch(`${API_URL}/kategori`);
+                const result = await response.json();
+                
+                let daftarKategori = [];
+                if (Array.isArray(result)) {
+                    daftarKategori = result;
+                } else if (result.data && Array.isArray(result.data)) {
+                    daftarKategori = result.data;
+                } else if (result.kategori && Array.isArray(result.kategori)) {
+                    daftarKategori = result.kategori;
+                }
+
+                selectKategori.innerHTML = '<option value="">Pilih kategori</option>';
+
+                daftarKategori.forEach(kat => {
+                    const option = document.createElement('option');
+                    option.value = kat.id_kategori || kat.id;
+                    option.textContent = kat.nama_kategori || kat.nama;
+                    selectKategori.appendChild(option);
+                });
+            } catch (error) {
+                console.error("Gagal mengambil kategori:", error);
+            }
+        });
+
+        document.getElementById('alatForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const payload = {
+                nama_alat: document.getElementById('namaAlat').value.trim(),
+                id_kategori: Number(document.getElementById('alatKategori').value),
+                kondisi: document.getElementById('kondisiAlat').value,
+                stok: Number(document.getElementById('stokAlat').value),
+                lokasi: document.getElementById('lokasiAlat').value.trim()
+            };
+
+            try {
+                const response = await fetch(`${API_URL}/alat`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    alert("Data alat berhasil ditambahkan!");
+                    window.location.href = "data alat.html";
+                } else {
+                    alert("Gagal menyimpan alat: " + (result.error || result.message || "Terjadi kesalahan"));
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                alert("Tidak dapat terhubung ke server backend.");
+            }
+        });
+    </script>
+</body>
+</html>
