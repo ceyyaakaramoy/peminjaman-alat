@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:3000/api";
+const API_URL = "https://backend-p-alat-sheila.vercel.app/api";
 
 async function ambilData(endpoint) {
   const response = await fetch(`${API_URL}/${endpoint}`);
