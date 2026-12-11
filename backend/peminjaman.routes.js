@@ -9,6 +9,14 @@ function normalizeStatus(value) {
   return VALID_STATUS.find((s) => s.toLowerCase() === trimmed) || null;
 }
 
+function getTodayDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(`
@@ -82,6 +90,10 @@ router.post("/", async (req, res) => {
     });
   }
 
+  const finalTanggalKembali = status === "Dikembalikan" && !tanggal_kembali
+    ? getTodayDate()
+    : tanggal_kembali;
+
   if (!Number.isSafeInteger(id_alat) || id_alat <= 0 || !nama_peminjam || !kelas || !tanggal_pinjam || isNaN(jumlah) || jumlah <= 0) {
     return res.status(400).json({ error: "Semua field wajib diisi dengan benar" });
   }
@@ -103,7 +115,7 @@ router.post("/", async (req, res) => {
         nama_peminjam,
         kelas,
         tanggal_pinjam,
-        tanggal_kembali,
+        finalTanggalKembali,
         jumlah,
         status
       ]
@@ -177,6 +189,10 @@ router.put("/:id_peminjaman", async (req, res) => {
       });
     }
 
+    const resolvedTanggalKembali = finalStatus === "Dikembalikan" && !finalTanggalKembali
+      ? getTodayDate()
+      : finalTanggalKembali;
+
     if (!Number.isSafeInteger(finalIdAlat) || finalIdAlat <= 0 || !finalNamaPeminjam || !finalKelas || !finalTanggalPinjam || isNaN(finalJumlah) || finalJumlah <= 0) {
       return res.status(400).json({ error: "Semua field wajib diisi dengan benar" });
     }
@@ -202,7 +218,7 @@ router.put("/:id_peminjaman", async (req, res) => {
         finalNamaPeminjam,
         finalKelas,
         finalTanggalPinjam,
-        finalTanggalKembali,
+        resolvedTanggalKembali,
         finalJumlah,
         finalStatus,
         id_peminjaman

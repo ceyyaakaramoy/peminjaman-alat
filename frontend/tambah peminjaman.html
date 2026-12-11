@@ -299,6 +299,14 @@
 
     <script src="js/script.js"></script>
     <script>
+      function getTodayDate() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, "0");
+        const day = String(now.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+      }
+
       document.addEventListener("DOMContentLoaded", async function () {
         const selectAlat = document.getElementById("pilihAlat");
 
@@ -346,7 +354,7 @@
             console.error("Gagal memuat data edit:", error);
           }
         } else {
-          document.getElementById("tglPinjam").value = new Date().toISOString().split("T")[0];
+          document.getElementById("tglPinjam").value = getTodayDate();
         }
       });
 
@@ -354,6 +362,15 @@
         const statusEl = document.getElementById("statusPinjam");
         if (statusEl.value !== "Terlambat") {
           statusEl.value = this.value ? "Dikembalikan" : "Dipinjam";
+        }
+      });
+
+      document.getElementById("statusPinjam").addEventListener("change", function () {
+        const tglKembaliEl = document.getElementById("tglKembali");
+        if (this.value === "Dikembalikan" && !tglKembaliEl.value) {
+          tglKembaliEl.value = getTodayDate();
+        } else if (this.value === "Dipinjam") {
+          tglKembaliEl.value = "";
         }
       });
 
