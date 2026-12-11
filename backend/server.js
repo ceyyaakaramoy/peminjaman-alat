@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require("cors");
+const pool = require('./db');
 
 const app = express();
 const port = 3000;
@@ -27,7 +28,20 @@ app.use('/api/alat', productRoutes);
 app.use('/api/kategori', kategoriRoutes);
 
 //status_kembali
-app.use('/api/status_kembali', kategoriRoutes);
+app.get('/api/status_kembali', async (req, res) => {
+  try {
+    const result = await pool.query(
+      "SELECT enumlabel FROM pg_enum e JOIN pg_type t ON e.enumtypid = t.oid WHERE t.typname = 'status_kembali' ORDER BY enumsortorder"
+    );
+    res.status(200).json({
+      message: "Data status kembali berhasil diambil",
+      data: result.rows.map((row) => row.enumlabel),
+    });
+  } catch (error) {
+    console.error("Gagal mengambil status kembali:", error.message);
+    res.status(500).json({ error: "Terjadi kesalahan saat mengambil status kembali" });
+  }
+});
   
 app.listen(port, (err) => {
   if (err) {

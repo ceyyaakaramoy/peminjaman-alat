@@ -2,6 +2,13 @@ const express = require("express");
 const router = express.Router();
 const pool = require("./db");
 
+const VALID_STATUS = ["Dipinjam", "Dikembalikan", "Terlambat"];
+
+function normalizeStatus(value) {
+  const trimmed = String(value || "").trim().toLowerCase();
+  return VALID_STATUS.find((s) => s.toLowerCase() === trimmed) || null;
+}
+
 router.get("/", async (req, res) => {
   try {
     const result = await pool.query(`
@@ -64,7 +71,16 @@ router.post("/", async (req, res) => {
   const tanggal_pinjam = req.body.tanggal_pinjam;
   const tanggal_kembali = req.body.tanggal_kembali || null;
   const jumlah = parseInt(req.body.jumlah, 10);
-  const status = String(req.body.status || "").trim() || (tanggal_kembali ? "Dikembalikan" : "Dipinjam");
+  const rawStatus = String(req.body.status || "").trim();
+  const status = rawStatus
+    ? normalizeStatus(rawStatus)
+    : (tanggal_kembali ? "Dikembalikan" : "Dipinjam");
+
+  if (!status) {
+    return res.status(400).json({
+      error: `Status tidak valid. Pilihan: ${VALID_STATUS.join(", ")}`,
+    });
+  }
 
   if (!Number.isSafeInteger(id_alat) || id_alat <= 0 || !nama_peminjam || !kelas || !tanggal_pinjam || isNaN(jumlah) || jumlah <= 0) {
     return res.status(400).json({ error: "Semua field wajib diisi dengan benar" });
@@ -150,9 +166,16 @@ router.put("/:id_peminjaman", async (req, res) => {
     const finalTanggalPinjam = tanggal_pinjam !== undefined && tanggal_pinjam !== "" ? tanggal_pinjam : cur.tanggal_pinjam;
     const finalTanggalKembali = tanggal_kembali !== undefined ? (tanggal_kembali || null) : cur.tanggal_kembali;
     const finalJumlah = jumlah !== undefined && jumlah !== "" ? parseInt(jumlah, 10) : cur.jumlah;
-    const finalStatus = status !== undefined && String(status).trim() !== ""
-      ? String(status).trim()
+    const hasStatusInput = status !== undefined && String(status).trim() !== "";
+    const finalStatus = hasStatusInput
+      ? normalizeStatus(status)
       : (finalTanggalKembali ? "Dikembalikan" : cur.status);
+
+    if (!finalStatus) {
+      return res.status(400).json({
+        error: `Status tidak valid. Pilihan: ${VALID_STATUS.join(", ")}`,
+      });
+    }
 
     if (!Number.isSafeInteger(finalIdAlat) || finalIdAlat <= 0 || !finalNamaPeminjam || !finalKelas || !finalTanggalPinjam || isNaN(finalJumlah) || finalJumlah <= 0) {
       return res.status(400).json({ error: "Semua field wajib diisi dengan benar" });
