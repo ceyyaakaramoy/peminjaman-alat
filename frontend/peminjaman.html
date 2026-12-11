@@ -136,10 +136,12 @@
                 }
 
                 dataPeminjaman.forEach((item, index) => {
-                    const isKembali = String(item.status || "").toLowerCase() === "dikembalikan";
-                    const badgeStyle = isKembali
+                    const statusLower = String(item.status || "").toLowerCase();
+                    const badgeStyle = statusLower === "dikembalikan"
                         ? "background: #dcfce7; color: #166534;"
-                        : "background: #e0f2fe; color: #0369a1;";
+                        : statusLower === "terlambat"
+                            ? "background: #fee2e2; color: #b91c1c;"
+                            : "background: #e0f2fe; color: #0369a1;";
 
                     const row = document.createElement('tr');
                     row.innerHTML = `

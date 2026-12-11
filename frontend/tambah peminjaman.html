@@ -282,6 +282,7 @@
                 <select id="statusPinjam" required>
                   <option value="Dipinjam">Dipinjam</option>
                   <option value="Dikembalikan">Dikembalikan</option>
+                  <option value="Terlambat">Terlambat</option>
                 </select>
               </label>
               <div class="span-2 form-actions">
@@ -350,7 +351,10 @@
       });
 
       document.getElementById("tglKembali").addEventListener("change", function () {
-        document.getElementById("statusPinjam").value = this.value ? "Dikembalikan" : "Dipinjam";
+        const statusEl = document.getElementById("statusPinjam");
+        if (statusEl.value !== "Terlambat") {
+          statusEl.value = this.value ? "Dikembalikan" : "Dipinjam";
+        }
       });
 
       document.getElementById("peminjamanForm").addEventListener("submit", async function (e) {
